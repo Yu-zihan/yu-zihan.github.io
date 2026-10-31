@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en-US" class="notes-site notes-article notes-article-legacy">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inverse Optimal Transport</title>
+    <link rel="icon" href="/assets/favicon.ico">
+    <template id="theme-option-template"><input type="radio" name="theme"><label></label></template>
+    <script src="/main.js"></script>
+    <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css">
+
+<style>
+  html {
+    font-size: 18px;
+  }
+
+  :root body {
+    color-scheme: light dark;
+    --content-gap: 15px;
+    --radius: 5px;
+    --article-max-width: 90ex;
+    --toc-max-width: 90ex;
+    --text-font-family: "Inria Sans", sans-serif;
+    --kaiti-font-family: "LXGW WenKai TC", "FandolKai", "KaiTi", "SimKai", "STKaiti", "Kaiti SC", "Kaiti TC", "华文楷体", "楷体", serif;
+    --pre-font-size: 1rem;
+    --code-font-size: 1rem;
+    --katex-font-size: 1em;
+    --katex-frac-line-font-size: 1.25em;
+    --details-h1-font-size: 1.2rem;
+    --article-details-h1-font-size: 1.5rem;
+    --article-details-h1-taxon-font-size: 1.35rem;
+    --logo-font-size: 1.5rem;
+    --p-line-height: 1.55rem;
+    --text-color: black;
+    --toc-link-color: #555;
+    --background-color: white;
+    --background-color-pre: rgba(0, 100, 100, 0.04);
+    --background-color-code: rgba(0, 100, 100, 0.04);
+    --hover-color-block: rgba(0, 100, 255, 0.04);
+    --hover-color-link: rgba(0, 100, 255, 0.1);
+    --target-color: rgb(67, 92, 255);
+    --link-color: black;
+    --slug-color: gray;
+    --logo-color: #666;
+    --logo-hover-color: #aaa;
+    --span-taxon-color: #444;
+    --article-taxon-color: #888;
+    --mark-color: rgb(255, 255, 151);
+    --em-color: var(--text-color);
+    --alert-border-color: gray;
+  }
+
+  body {
+    color: var(--text-color);
+    font-optical-sizing: auto;
+    font-size: 1rem;
+    font-family: var(--text-font-family);
+    hyphens: auto;
+    background-color: var(--background-color);
+  }
+
+  p,
+  pre {
+    line-height: var(--p-line-height);
+  }
+
+  pre {
+    border-radius: var(--radius);
+    background-color: var(--background-color-pre);
+    padding: 0.5rem;
+    font-size: var(--pre-font-size);
+    margin-top: 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  code {
+    border-radius: var(--radius);
+    background-color: var(--background-color-code);
+    padding: 0.1rem;
+    font-size: var(--code-font-size);
+  }
+
+  pre,
+  code {
+    font-family: monospace;
+  }
+
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    border-collapse: separate;
+    border-spacing: 0 5px;
+    margin-bottom: 1rem;
+    display: block;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  th {
+    font-weight: normal;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0 15px;
+    vertical-align: top;
+  }
+
+  pre > code {
+    border-radius: 0;
+    background-color: transparent;
+    padding: 0;
+  }
+
+  .math.math-display,
+  .katex-display {
+    display: block;
+    margin: 0.55rem 0 0.65rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0.05rem 0.1rem 0.12rem;
+  }
+
+  .katex-display > .katex {
+    min-width: fit-content;
+    padding-top: 1px;
+    padding-bottom: 1px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin-top: 0.5em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+
+  h5,
+  h6,
+  p {
+    margin-top: 0;
+  }
+
+  details > summary {
+    list-style-type: none;
+    outline: none;
+  }
+
+  details > summary > header {
+    display: inline;
+  }
+
+  details > summary::marker,
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  details h1 {
+    font-size: var(--details-h1-font-size);
+    display: inline;
+  }
+
+  span.taxon {
+    color: var(--span-taxon-color);
+    font-weight: 500;
+  }
+
+  article > section > details > summary > header > h1 {
+    font-size: var(--article-details-h1-font-size);
+  }
+
+  article > section > details > summary > header {
+    display: block;
+    margin-bottom: 0.5em;
+  }
+
+  section.block > details {
+    margin-bottom: 0.4em;
+  }
+
+  section.block > details[open] {
+    margin-bottom: 1em;
+  }
+
+  .block {
+    padding-left: 5px;
+    padding-right: 10px;
+    padding-bottom: 2px;
+    border-radius: var(--radius);
+  }
+
+  .block:hover {
+    background-color: var(--hover-color-block);
+  }
+
+  img {
+    object-fit: cover;
+    max-width: 100%;
+  }
+
+  hr {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    background-color: gray;
+    border: 0 none;
+    width: 100%;
+    height: 1pt;
+  }
+
+  ul,
+  ol {
+    margin-top: 1em;
+    margin-bottom: 1em;
+  }
+
+  .metadata ul {
+    padding-left: 0;
+    display: inline;
+  }
+
+  .metadata li::after {
+    content: " · ";
+  }
+
+  .metadata li:last-child::after {
+    content: "";
+  }
+
+  .metadata * {
+    display: inline;
+  }
+
+  a {
+    color: var(--link-color);
+    text-decoration: inherit;
+  }
+
+  .slug,
+  .edit {
+    color: var(--slug-color);
+    font-weight: 200;
+  }
+
+  #grid-wrapper > article {
+    max-width: var(--article-max-width);
+    margin-right: auto;
+    grid-area: article;
+  }
+
+  nav#toc ul {
+    list-style-type: none;
+  }
+
+  nav#toc li > ul {
+    margin: 0;
+    padding-left: 1rem;
+  }
+
+  nav#toc,
+  nav#toc a {
+    color: var(--toc-link-color);
+  }
+
+  nav#toc {
+    grid-area: toc;
+  }
+
+  @media only screen and (min-width: 1000px) {
+    body {
+      margin-top: 2rem;
+      margin-left: 2rem;
+      transition: ease all 0.2s;
+    }
+
+    #grid-wrapper {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-columns: var(--article-max-width) var(--toc-max-width);
+    }
+
+    .sticky-nav {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    nav#toc {
+      max-width: 45ex;
+    }
+  }
+
+  @media only screen and (max-width: 1000px) {
+    :root body {
+      --code-font-size: 0.9rem;
+    }
+
+    .block {
+      padding-left: 2px;
+      padding-right: 2px;
+      padding-bottom: 2px;
+      border-radius: 5px;
+    }
+
+    .mobile-sticky-nav {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      background-color: var(--background-color);
+      z-index: 7;
+      border-bottom: solid var(--text-color);
+    }
+  }
+
+  article {
+    font-size: 19px;
+    line-height: 1.78;
+  }
+
+  article h1 {
+    font-size: 2.35rem;
+    line-height: 1.15;
+  }
+
+  article h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  article h3 {
+    font-size: 1.25rem;
+    line-height: 1.25;
+  }
+
+  article p,
+  article li {
+    margin-bottom: 0.72em;
+  }
+
+  article pre {
+    padding: 1.2rem;
+  }
+</style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inria+Sans:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/notes.css?v=notes-mobile">
+    <script defer src="/assets/notes.js?v=notes-mobile"></script>
+    <script defer src="/assets/vendor/katex/katex.min.js"></script>
+    <script defer src="/assets/vendor/katex/contrib/auto-render.min.js"></script>
+    <script defer src="/assets/vendor/katex/contrib/copy-tex.min.js"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        if (!window.katex) return;
+
+        document.querySelectorAll(".math.math-inline").forEach(function (el) {
+          katex.render(el.textContent, el, {
+            displayMode: false,
+            throwOnError: false,
+            strict: false
+          });
+        });
+
+        document.querySelectorAll(".math.math-display").forEach(function (el) {
+          katex.render(el.textContent, el, {
+            displayMode: true,
+            throwOnError: false,
+            strict: false
+          });
+        });
+
+        if (window.renderMathInElement) {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false },
+              { left: "\\[", right: "\\]", display: true }
+            ],
+            throwOnError: false
+          });
+        }
+      });
+    </script>
+    <script data-goatcounter="https://zihanyu.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
+  </head>
+  <body>
+    <div id="grid-wrapper" style="grid-template-areas: 'article toc';" data-base-url="/">
+      <nav id="toc" class="sticky-nav mobile-sticky-nav"><div id="theme-options"></div></nav>
+
+      <article>
+        <section class="block" data-taxon="">
+          <details open>
+            <summary id="en-notes-inverse-optimal-transport">
+              <header>
+                <h1><span class="taxon"></span>Inverse Optimal Transport <a class="slug" href="/notes/inverse-optimal-transport.html">[inverse-optimal-transport]</a></h1>
+                <div class="metadata">
+                  <ul>
+                    <li class="meta-item meta-date">2026-10-31</li>
+                    <li class="meta-item meta-kind">note</li>
+                    <li class="meta-item meta-tags">Optimal transport</li>
+                    <li class="meta-item meta-summary">From noisy transport observations to Bayesian inference, MAP estimation, and MCMC for inverse optimal transport</li>
+                  </ul>
+                </div>
+              </header>
+            </summary>
+
+            <p>These are my reading notes on *Inverse Optimal Transport*, drawing on the paper, my own understanding, and explanations from GPT.</p>
+            <p>Optimal transport looks for a transport plan that minimizes the total transport cost while satisfying the marginal probability constraints. As with other inverse problems, a natural question comes up: given the marginal constraints and a cost matrix, we can use an optimal transport algorithm to obtain an optimal transport plan. But given an optimal transport plan, can we work backwards to find the corresponding cost matrix?</p>
+            <p>And why does this question matter? As I understand it, the cost matrix contains information about the cost of moving from each source to each destination, which may reflect physical, economic, or other mechanisms. Inferring the costs can therefore help us understand what drives the observed transport behavior. Here is the formal setup.</p>
+            <h2 id="1-the-forward-optimal-transport-problem">1. The Forward Optimal Transport Problem</h2>
+            <p>Given two marginal distributions <span class="math math-inline">p,q</span> and a cost matrix <span class="math math-inline">C</span>, the goal of optimal transport (OT) is to find an optimal transport plan <span class="math math-inline">T^*</span>.</p>
+            <p>The main symbols are:</p>
+            <div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="math math-inline">p\in\Delta_n,\ q\in\Delta_m</span></td><td>Two discrete probability distributions (marginal distributions) with <span class="math math-inline">n</span> and <span class="math math-inline">m</span> components, respectively</td></tr><tr><td><span class="math math-inline">C\in\mathbb R^{n\times m}</span></td><td>Cost matrix; <span class="math math-inline">C_{ij}</span> is the cost of transporting mass from location <span class="math math-inline">i</span> to location <span class="math math-inline">j</span></td></tr><tr><td><span class="math math-inline">T\in\mathbb R_+^{n\times m}</span></td><td>Transport plan matrix; <span class="math math-inline">T_{ij}</span> is the mass transported from <span class="math math-inline">i</span> to <span class="math math-inline">j</span></td></tr><tr><td><span class="math math-inline">\mathbf 1_n,\mathbf 1_m</span></td><td>Column vectors of ones with <span class="math math-inline">n</span> and <span class="math math-inline">m</span> entries</td></tr><tr><td><span class="math math-inline">T^*</span></td><td>An optimal transport plan</td></tr></tbody></table></div>
+            <p>Here, <span class="math math-inline">\mathbb R_+</span> includes zero, and <span class="math math-inline">p,q</span> are column vectors. We can also interpret <span class="math math-inline">T_{ij}</span> as the joint probability that the source is <span class="math math-inline">i</span> and the destination is <span class="math math-inline">j</span>.</p>
+            <p>In the discrete setting, the probability simplex is</p>
+            <div class="math math-display">\Delta_n=\left\{x\in\mathbb R_+^n:\sum_{i=1}^n x_i=1\right\}.</div>
+            <p>The set of transport plans satisfying the marginal constraints can be written as</p>
+            <div class="math math-display">\Pi(p,q)=\left\{T\in\mathbb R_+^{n\times m}:T\mathbf 1_m=p,\quad T^\top\mathbf 1_n=q\right\}.</div>
+            <p>The standard discrete optimal transport problem is then</p>
+            <div class="math math-display">\begin{aligned}
+T^*
+&amp;\in\operatorname*{arg\,min}_{T\in\Pi(p,q)}\langle C,T\rangle\\
+&amp;=\operatorname*{arg\,min}_{T\in\Pi(p,q)}\sum_{i,j}C_{ij}T_{ij}.
+\end{aligned}</div>
+            <p>Solving the optimal transport problem in its Kantorovich form really means finding this plan, using whichever method we choose. Once we have the plan, the inner product <span class="math math-inline">\langle C,T^*\rangle</span> (multiply the entries element by element, then add them up) gives the optimal transport value.</p>
+            <p>From a linear programming perspective, this problem may have a unique solution or several optimal solutions. The plan <span class="math math-inline">pq^\top</span> is always feasible. The feasible set is closed and bounded, so the linear objective attains a minimum. If there are two distinct optimal solutions, any convex combination of them is also optimal, because both the constraints and the objective are linear. There are then infinitely many optimal solutions.</p>
+            <p>We can now represent the process of solving for an optimal transport plan as a mapping:</p>
+            <div class="math math-display">T^*=f(p,q,C).</div>
+            <p><strong>Keep in mind that the optimal transport plan need not be unique.</strong> To write the solver as a single-valued function <span class="math math-inline">f</span>, we can fix a deterministic algorithm and a rule for handling multiple solutions, so that it selects one particular <span class="math math-inline">T^*</span>.</p>
+            <h2 id="2-the-inverse-optimal-transport-problem">2. The Inverse Optimal Transport Problem</h2>
+            <p>The forward problem takes <span class="math math-inline">(p,q,C)</span> and produces <span class="math math-inline">T^*</span>. The inverse problem asks:</p>
+            <blockquote><p><strong>Given an observed transport matrix <span class="math math-inline">T^{\mathrm{obs}}</span>, can we infer the <span class="math math-inline">p,q,C</span> that might have produced it?</strong></p></blockquote>
+            <p>If we observe the true transport plan without noise, its marginal distributions must satisfy</p>
+            <div class="math math-display">T^{\mathrm{obs}}\mathbf 1_m=p,
+\qquad
+(T^{\mathrm{obs}})^\top\mathbf 1_n=q.</div>
+            <p>One direct approach is to:</p>
+            <ol><li>Take the row sums and column sums of <span class="math math-inline">T^{\mathrm{obs}}</span> as the true marginal distributions <span class="math math-inline">p,q</span>.</li><li>Use some optimization method to try to infer the cost matrix <span class="math math-inline">C</span>.</li></ol>
+            <p>The most straightforward method is to restrict the cost parameters to a finite grid, try the candidate values, and compare the resulting optimal transport plans. But we cannot directly search through every value of a continuous parameter, and finding a matching cost does not mean that it is unique.</p>
+            <p>For example, take <span class="math math-inline">p=q=(1/2,1/2)^\top</span>. The cost matrices</p>
+            <div class="math math-display">C=\begin{pmatrix}0&amp;1\\1&amp;0\end{pmatrix}
+\quad\text{and}\quad 2C</div>
+            <p>both produce the same unique optimal plan <span class="math math-inline">T^*=\operatorname{diag}(1/2,1/2)</span>. For the cost to be zero, both off-diagonal entries must be zero; the marginal constraints then determine the two diagonal entries. Scaling the costs by a positive constant does not change the minimizer. This already shows that a transport plan alone generally cannot determine the costs uniquely.</p>
+            <p>In practice, though, <span class="math math-inline">T^{\mathrm{obs}}</span> often contains observation noise. The marginal distributions computed directly from it can therefore be affected by noise and may not accurately reflect the true ones.</p>
+            <p>For example, under the independent Gaussian noise assumption introduced below, the errors in the row sums and column sums satisfy</p>
+            <div class="math math-display">\sum_{j=1}^m\eta_{ij}\sim\mathcal N(0,m\sigma^2),
+\qquad
+\sum_{i=1}^n\eta_{ij}\sim\mathcal N(0,n\sigma^2).</div>
+            <p>In other words, the marginal estimates obtained by direct summation are unbiased, but they still have random errors. Noise can also make them negative or prevent them from summing to 1.</p>
+            <p>So it is natural to consider a noisy observation model: the observed value is the true value plus noise,</p>
+            <div class="math math-display">T^{\mathrm{obs}}=f(p,q,C)+\eta.</div>
+            <p>where <span class="math math-inline">\eta</span> is an observation noise matrix whose entries follow the chosen distribution. The noisy observation <span class="math math-inline">T^{\mathrm{obs}}</span> itself need not be a transport plan satisfying the constraints. When there are multiple optimal solutions, this model also assumes the selection rule built into <span class="math math-inline">f</span>. If the real system chooses a different optimal plan, that difference will also be included in the observation residual. This setup is common in signal processing: the observed signal is the true signal plus noise. Students with an electrical engineering background have probably come across Gaussian white noise.</p>
+            <p>With this model, we can start making inferences, but first we need something to work with. So how do we actually work this out? Without noise, <span class="math math-inline">p,q</span> can be read directly from the row sums and column sums of <span class="math math-inline">T</span>, leaving only <span class="math math-inline">C</span> to infer. Now <span class="math math-inline">p,q,C</span> are all unknown, so the problem is more complicated.</p>
+            <p>Let us collect <span class="math math-inline">p,q,C</span> into a parameter <span class="math math-inline">\mu=(p,q,C)</span> (after flattening <span class="math math-inline">C</span>, we can treat the whole thing as one high-dimensional vector). The model becomes</p>
+            <div class="math math-display">T^{\mathrm{obs}}=f(\mu)+\eta.</div>
+            <p>For each matrix entry, the model is</p>
+            <div class="math math-display">T_{ij}^{\mathrm{obs}}=f_{ij}(\mu)+\eta_{ij}.</div>
+            <p>Here, <span class="math math-inline">f</span> is a known solver, <span class="math math-inline">\eta</span> is random noise, and <span class="math math-inline">T^{\mathrm{obs}}</span> is the value we have already observed. This suggests using Bayesian tools: express our beliefs about the parameters through a prior distribution, then combine it with the observations to infer the parameters. The true parameters can be fixed but unknown; the Bayesian distribution describes our uncertainty about them. So how do we model this distribution? That is the next step.</p>
+            <h2 id="3-gaussian-noise-and-the-likelihood-function">3. Gaussian Noise and the Likelihood Function</h2>
+            <p>Assume that the observation noise is independent of the parameters, and that the noise in different matrix entries is independent and Gaussian with the same variance, where <span class="math math-inline">\sigma&gt;0</span> is known and fixed. This is a common modeling assumption in signal processing. When many small disturbances add up, the central limit theorem can give a Gaussian approximation under suitable conditions, but independence and equal variance are still separate assumptions:</p>
+            <div class="math math-display">\eta_{ij}\overset{\mathrm{i.i.d.}}{\sim}\mathcal N(0,\sigma^2).</div>
+            <p>Then, given the parameters <span class="math math-inline">\mu</span>,</p>
+            <div class="math math-display">T_{ij}^{\mathrm{obs}}\mid\mu
+\sim \mathcal N\bigl(f_{ij}(\mu),\sigma^2\bigr).</div>
+            <p>The idea is simple: once <span class="math math-inline">\mu</span> is fixed, <span class="math math-inline">f(\mu)</span> is fixed too, and each entry of the observed matrix follows the Gaussian distribution above, centered at the corresponding <span class="math math-inline">f_{ij}(\mu)</span>. When we carry out inference, the observed value is fixed, and we treat the likelihood as a function of <span class="math math-inline">\mu</span>.</p>
+            <p>By the definition of a Gaussian distribution, the conditional probability density for a single matrix entry is</p>
+            <div class="math math-display">p(T_{ij}^{\mathrm{obs}}\mid\mu)
+=\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\left[
+-\frac{\bigl(T_{ij}^{\mathrm{obs}}-f_{ij}(\mu)\bigr)^2}{2\sigma^2}
+\right].</div>
+            <p>If we only care about the part that depends on <span class="math math-inline">\mu</span>, we can write</p>
+            <div class="math math-display">p(T_{ij}^{\mathrm{obs}}\mid\mu)
+\propto
+\exp\left[
+-\frac{\bigl(T_{ij}^{\mathrm{obs}}-f_{ij}(\mu)\bigr)^2}{2\sigma^2}
+\right].</div>
+            <p>Because the noise entries are assumed independent, the conditional density for the whole matrix is the product of the conditional densities for its entries:</p>
+            <div class="math math-display">\begin{aligned}
+p(T^{\mathrm{obs}}\mid\mu)
+&amp;=\prod_{i=1}^n\prod_{j=1}^m
+p(T_{ij}^{\mathrm{obs}}\mid\mu)\\[4pt]
+&amp;\propto\prod_{i=1}^n\prod_{j=1}^m
+\exp\left[
+-\frac{\bigl(T_{ij}^{\mathrm{obs}}-f_{ij}(\mu)\bigr)^2}{2\sigma^2}
+\right]\\[4pt]
+&amp;=\exp\left[
+-\frac{1}{2\sigma^2}\sum_{i,j}
+\bigl(T_{ij}^{\mathrm{obs}}-f_{ij}(\mu)\bigr)^2
+\right].
+\end{aligned}</div>
+            <p>With the observed value held fixed, this probability density, viewed as a function of the parameters, is the likelihood function. It measures how well a given set of parameters supports the current observation.</p>
+            <p>Define</p>
+            <div class="math math-display">\Phi(\mu;T^{\mathrm{obs}})
+=\frac{1}{2\sigma^2}
+\left\|T^{\mathrm{obs}}-f(\mu)\right\|_F^2</div>
+            <p>where <span class="math math-inline">\|\cdot\|_F</span> is the Frobenius norm of a matrix, with <span class="math math-inline">\|A\|_F^2=\sum_{i,j}A_{ij}^2</span>.</p>
+            <p>We can then write the likelihood more compactly as</p>
+            <div class="math math-display">\mathcal L(\mu)
+=p(T^{\mathrm{obs}}\mid\mu)
+\propto\exp\bigl[-\Phi(\mu;T^{\mathrm{obs}})\bigr].</div>
+            <p>The closer the predicted transport matrix <span class="math math-inline">f(\mu)</span> is to the observed matrix <span class="math math-inline">T^{\mathrm{obs}}</span>, the smaller the data misfit <span class="math math-inline">\Phi</span>, and the larger the likelihood of those parameters.</p>
+            <h2 id="4-bayesian-inference-from-likelihood-to-posterior">4. Bayesian Inference: From Likelihood to Posterior</h2>
+            <p>Bayes&#x27; formula gives</p>
+            <div class="math math-display">\pi(\mu\mid T^{\mathrm{obs}})
+=\frac{
+p(T^{\mathrm{obs}}\mid\mu)\,\pi(\mu)
+}{p(T^{\mathrm{obs}})}.</div>
+            <p>Here:</p>
+            <ul><li><span class="math math-inline">\pi(\mu\mid T^{\mathrm{obs}})</span> is the posterior distribution.</li><li><span class="math math-inline">p(T^{\mathrm{obs}}\mid\mu)</span> is the likelihood function.</li><li><span class="math math-inline">\pi(\mu)</span> is the prior distribution.</li><li><span class="math math-inline">p(T^{\mathrm{obs}})</span> is the normalizing constant that makes the posterior density integrate to 1 (the marginal likelihood).</li></ul>
+            <p>The formula simply says: combine the prior distribution and the likelihood to infer which parameters are more plausible given the current observation.</p>
+            <p>Let us see what we have so far. We have an expression for the posterior, but when choosing a prior, we still need to handle the parameter constraints, especially the nonnegativity and normalization of <span class="math math-inline">p,q</span>. We could, of course, give them Dirichlet priors directly. Here, we take a slightly different route and introduce latent variables, so that the constraints can be handled in a common way.</p>
+            <p>Introduce latent variables <span class="math math-inline">u,v,w</span> (column vectors with <span class="math math-inline">n</span> and <span class="math math-inline">m</span> entries, and an <span class="math math-inline">n\times m</span> matrix, respectively), and use mappings to express the original parameters:</p>
+            <div class="math math-display">p=M_n(u),\qquad
+q=M_m(v),\qquad
+C=M_{n\times m}(w).</div>
+            <p>Here, each <span class="math math-inline">M</span> is a parameterization or normalization mapping that makes the corresponding parameters satisfy the chosen constraints. For example, for a nonnegative vector <span class="math math-inline">x\in\mathbb R_+^r</span> that is not identically zero, we can use</p>
+            <div class="math math-display">M_r(x)=\frac{x}{\sum_{a=1}^r x_a},</div>
+            <p>so that the marginal distributions automatically satisfy their constraints. The choice of <span class="math math-inline">M_{n\times m}</span> depends on the specific cost constraints. The original paper divides a nonnegative, nonzero cost matrix by the sum of all its entries. Here, we keep the mapping general; before doing any actual computation, we still need to specify the cost mapping and the parameter domain. We can define the mapping separately at the zero vector, which has probability zero under the continuous uniform prior below.</p>
+            <p>Define</p>
+            <div class="math math-display">\theta=(u,v,w),</div>
+            <p>and the composite mapping</p>
+            <div class="math math-display">G(u,v,w)
+=f\bigl(M_n(u),M_m(v),M_{n\times m}(w)\bigr).</div>
+            <p>The observation model then simplifies to</p>
+            <div class="math math-display">T^{\mathrm{obs}}=G(\theta)+\eta.</div>
+            <p>One simple choice is to give the latent variables a uniform prior over a bounded parameter region <span class="math math-inline">\mathcal U</span>. Keep in mind that uniform latent variables generally do not make the mapped parameters <span class="math math-inline">p,q,C</span> uniform. Here, we specify the prior on <span class="math math-inline">\theta</span> directly, and the mapping then induces a prior on <span class="math math-inline">\mu</span>. We are not changing variables in a density while preserving some previously chosen <span class="math math-inline">\pi(\mu)</span>, so no extra Jacobian factor is needed below.</p>
+            <p>For example, when <span class="math math-inline">\mathcal U=[0,1]^d</span>,</p>
+            <div class="math math-display">\theta\sim\mathrm{Uniform}(\mathcal U),
+\qquad
+\pi(\theta)=\mathbf 1_{\mathcal U}(\theta),</div>
+            <p>where <span class="math math-inline">\mathbf 1_{\mathcal U}</span> is the indicator function of the parameter domain:</p>
+            <div class="math math-display">\mathbf 1_{\mathcal U}(\theta)=
+\begin{cases}
+1,&amp;\theta\in\mathcal U,\\
+0,&amp;\theta\notin\mathcal U.
+\end{cases}</div>
+            <p>Here, <span class="math math-inline">d</span> is the total dimension of the latent variables <span class="math math-inline">\theta=(u,v,w)</span>. If the shapes of <span class="math math-inline">u,v,w</span> are <span class="math math-inline">n</span>, <span class="math math-inline">m</span>, and <span class="math math-inline">n\times m</span>, respectively, then <span class="math math-inline">d=n+m+nm</span>.</p>
+            <p>Our earlier work on the likelihood still comes in handy: we just replace <span class="math math-inline">f(\mu)</span> with <span class="math math-inline">G(\theta)</span>. The form stays the same, while the prior is easier to handle. Accordingly, we write the misfit function as</p>
+            <div class="math math-display">\Phi(\theta;T^{\mathrm{obs}})
+=\frac{\|T^{\mathrm{obs}}-G(\theta)\|_F^2}{2\sigma^2},
+\qquad
+p(T^{\mathrm{obs}}\mid\theta)
+\propto\exp\bigl[-\Phi(\theta;T^{\mathrm{obs}})\bigr].</div>
+            <p>We keep the symbol <span class="math math-inline">\Phi</span> for the misfit function in this parameterization.</p>
+            <p>Combining the likelihood and the uniform prior gives</p>
+            <div class="math math-display">\pi(\theta\mid T^{\mathrm{obs}})
+\propto
+\exp\bigl[-\Phi(\theta;T^{\mathrm{obs}})\bigr]
+\mathbf 1_{\mathcal U}(\theta).</div>
+            <p>Writing the normalizing constant as <span class="math math-inline">Z</span>, we have</p>
+            <div class="math math-display">\pi(\theta\mid T^{\mathrm{obs}})
+=\frac{1}{Z}
+\exp\bigl[-\Phi(\theta;T^{\mathrm{obs}})\bigr]
+\mathbf 1_{\mathcal U}(\theta).</div>
+            <p>Substituting <span class="math math-inline">\theta=(u,v,w)</span> gives</p>
+            <div class="math math-display">\pi(u,v,w\mid T^{\mathrm{obs}})
+=\frac{1}{Z}
+\exp\left[
+-\frac{\|T^{\mathrm{obs}}-G(u,v,w)\|_F^2}{2\sigma^2}
+\right]
+\mathbf 1_{\mathcal U}(u,v,w).</div>
+            <p>Its normalizing constant is</p>
+            <div class="math math-display">Z=\int_{\mathcal U}
+\exp\left[
+-\frac{\|T^{\mathrm{obs}}-G(u,v,w)\|_F^2}{2\sigma^2}
+\right]
+\,du\,dv\,dw.</div>
+            <p>When the parameter dimension is high, or each evaluation of <span class="math math-inline">G(\theta)</span> is expensive, computing <span class="math math-inline">Z</span> directly is usually difficult: high-dimensional numerical integration may require many function evaluations. So we would like a way to study the posterior without explicitly calculating <span class="math math-inline">Z</span>.</p>
+            <h2 id="5-maximum-a-posteriori-estimation-map">5. Maximum a Posteriori Estimation (MAP)</h2>
+            <p>One approach is to look only for the parameters where the posterior density is largest. This is maximum a posteriori (MAP) estimation:</p>
+            <div class="math math-display">\theta_{\mathrm{MAP}}
+\in\underset{\theta\in\mathcal U}{\operatorname{argmax}}
+\;\pi(\theta\mid T^{\mathrm{obs}}).</div>
+            <p>With a uniform prior and fixed noise variance, maximizing the posterior density is equivalent to minimizing the misfit:</p>
+            <div class="math math-display">\theta_{\mathrm{MAP}}
+\in\underset{\theta\in\mathcal U}{\operatorname{argmin}}
+\;\frac{\|T^{\mathrm{obs}}-G(\theta)\|_F^2}{2\sigma^2}.</div>
+            <p>But MAP estimation usually gives only one optimal point (or a set of optimal solutions), rather than a full description of parameter uncertainty. Here, we are finding the MAP of the latent variables. Mapping it back to <span class="math math-inline">\mu</span> gives a parameter estimate, but that estimate need not be the MAP of <span class="math math-inline">\mu</span>, because the location of a density maximum depends on the parameterization.</p>
+            <p>If <span class="math math-inline">G</span> is differentiable, we can differentiate <span class="math math-inline">\Phi</span> and use a method such as projected gradient descent to look for a local minimum within <span class="math math-inline">\mathcal U</span>. However, the solution mapping of standard linear programming OT is generally nonsmooth, so we cannot simply assume that ordinary gradient methods apply. We can also consider derivative-free optimization, or use a suitably smoothed, regularized forward problem.</p>
+            <p><strong>The inverse problem may have multiple solutions.</strong> Different <span class="math math-inline">p,q,C</span> (or different latent variables <span class="math math-inline">\theta</span>) may produce identical or very similar transport matrices. So even after observing <span class="math math-inline">T^{\mathrm{obs}}</span>, several parameter combinations may remain plausible. For example, in standard OT, adding a separate constant to each row or column of the cost matrix only adds a constant determined by the marginal distributions to the objective, leaving the set of optimal solutions unchanged: if <span class="math math-inline">C&#x27;_{ij}=C_{ij}+a_i+b_j</span>, then <span class="math math-inline">\langle C&#x27;,T\rangle=\langle C,T\rangle+a^\top p+b^\top q</span>. Whether the transformed costs are still allowed as candidates also depends on the chosen parameter domain and mapping.</p>
+            <p>Parameters that produce the same prediction have the same likelihood, so the data cannot distinguish between them. The posterior also depends on the prior; Bayesian inference and MCMC do not automatically remove this lack of identifiability.</p>
+            <p>This naturally raises a few more questions:</p>
+            <ul><li>Which parameter combinations are more plausible given the observed data?</li><li>What does the posterior distribution look like as a whole?</li><li>What are the posterior means and variances of the parameters?</li><li>How uncertain is each entry of the transport matrices generated by these parameters?</li></ul>
+            <p>This brings us to MCMC.</p>
+            <h2 id="6-mcmc-markov-chain-monte-carlo">6. MCMC: Markov Chain Monte Carlo</h2>
+            <p>First, why use MCMC? We already know the <strong>unnormalized form</strong> of the posterior density:</p>
+            <div class="math math-display">\pi(\theta\mid T^{\mathrm{obs}})
+\propto
+\exp\bigl[-\Phi(\theta;T^{\mathrm{obs}})\bigr]
+\mathbf 1_{\mathcal U}(\theta).</div>
+            <p>As mentioned earlier, the normalizing constant <span class="math math-inline">Z</span> is hard to compute. But many Markov chain Monte Carlo (MCMC) methods can build a sampling algorithm using only the unnormalized posterior density, without explicitly calculating <span class="math math-inline">Z</span>. Under suitable convergence conditions and after enough iterations, we can obtain samples that approximately follow the posterior distribution (the samples are usually correlated):</p>
+            <div class="math math-display">\theta^{(1)},\theta^{(2)},\ldots,\theta^{(N)}
+\quad\text{from}\quad
+\pi(\theta\mid T^{\mathrm{obs}}).</div>
+            <p>For example, we can approximate the posterior mean of the parameters using the sample mean:</p>
+            <div class="math math-display">\widehat{\mathbb E}[\theta\mid T^{\mathrm{obs}}]
+=\frac{1}{N}\sum_{k=1}^N\theta^{(k)}.</div>
+            <p>We can also use the samples to estimate the variance, quantiles, and credible intervals of each component, and so study parameter uncertainty.</p>
+            <p>So how do we do this in practice? We can draw candidate parameters from a uniform distribution, but we cannot simply treat them as posterior samples. We also need an acceptance or rejection step. For example, an independent uniform proposal on <span class="math math-inline">\mathcal U</span> gives a simple Metropolis–Hastings method (the original paper mainly uses random walks and updates in blocks). First choose <span class="math math-inline">\theta^{(0)}\in\mathcal U</span> and compute <span class="math math-inline">G(\theta^{(0)})</span> and the misfit. Each time we compute a candidate&#x27;s misfit, we also need to run the OT solver.</p>
+            <ol><li>From the current parameter <span class="math math-inline">\theta^{(k)}\in\mathcal U</span>, propose <span class="math math-inline">\theta&#x27;\sim\mathrm{Uniform}(\mathcal U)</span>.</li><li>Accept the candidate with probability</li></ol>
+            <div class="math math-display">\alpha=\min\left\{1,
+\exp\left[\Phi(\theta^{(k)};T^{\mathrm{obs}})
+-\Phi(\theta&#x27;;T^{\mathrm{obs}})\right]\right\}</div>
+            <p>by drawing another <span class="math math-inline">r\sim\mathrm{Uniform}(0,1)</span>. If <span class="math math-inline">r\leq\alpha</span>, set <span class="math math-inline">\theta^{(k+1)}=\theta&#x27;</span>; otherwise, keep the current parameter and set <span class="math math-inline">\theta^{(k+1)}=\theta^{(k)}</span>. Repeated states after a rejection must also count as samples.</p>
+            <ol start="3"><li>Repeat, discard the burn-in period, and check convergence before using the retained samples to compute statistics. We can compare the traces and statistics of several chains with different starting points, but passing these checks does not guarantee that the posterior has been adequately explored.</li></ol>
+            <p>This acceptance probability comes from the ratio of posterior densities, where the normalizing constant <span class="math math-inline">Z</span> cancels out. The forward and reverse proposal densities are also equal for an independent uniform proposal, so they cancel out too. Independent uniform proposals are easy to understand, but may be inefficient in high dimensions or when the posterior is concentrated. We can use other proposals, such as random walks, instead. If the proposal is asymmetric (as it usually is when we keep redrawing proposals that fall outside the domain), the acceptance probability must also include the ratio of reverse to forward proposal densities. Given the current state, the conditional distribution of the next state no longer depends on earlier states: this is the Markov property. Using sample averages to approximate expectations is the Monte Carlo part. All the mean and variance estimates above use the retained posterior samples.</p>
+            <p>For each posterior sample, we then compute</p>
+            <div class="math math-display">T^{(k)}=G\bigl(\theta^{(k)}\bigr),
+\qquad k=1,\ldots,N.</div>
+            <p>For entry <span class="math math-inline">(i,j)</span> of the transport matrix, its posterior mean can then be approximated by</p>
+            <div class="math math-display">\overline T_{ij}
+=\frac{1}{N}\sum_{k=1}^N G_{ij}\bigl(\theta^{(k)}\bigr).</div>
+            <p>Similarly, we can estimate the posterior variance of the noiseless plan using the sample variance (this does not include new observation noise):</p>
+            <div class="math math-display">\widehat{\operatorname{Var}}(T_{ij}^*\mid T^{\mathrm{obs}})
+=\frac{1}{N-1}
+\sum_{k=1}^N
+\left(G_{ij}(\theta^{(k)})-\overline T_{ij}\right)^2.</div>
+            <p>With correlated samples, this estimate is not guaranteed to be unbiased for a finite sample. Under suitable ergodicity conditions on the chain, it approaches the posterior variance as the number of samples grows. It should not be confused with the Monte Carlo error of the sample mean.</p>
+            <p>We can likewise use each sample to compute</p>
+            <div class="math math-display">p^{(k)}=M_n(u^{(k)}),\qquad
+q^{(k)}=M_m(v^{(k)}),\qquad
+C^{(k)}=M_{n\times m}(w^{(k)}),</div>
+            <p>and study the posterior uncertainty in the marginal distributions and the cost matrix. We should map each sample first, then take the mean. In general, mapping the mean of the latent variables does not give the mean of the original parameters.</p>
+            <h2 id="7-putting-the-derivation-together">7. Putting the Derivation Together</h2>
+            <p>The overall idea is:</p>
+            <ol><li><strong>Forward problem:</strong> Given <span class="math math-inline">p,q,C</span>, use an OT solver to obtain <span class="math math-inline">T^*=f(p,q,C)</span>.</li><li><strong>Inverse problem:</strong> Observe a noisy matrix <span class="math math-inline">T^{\mathrm{obs}}=T^*+\eta</span> and try to infer the unknown parameters.</li><li><strong>Parameterization:</strong> First collect the original parameters as <span class="math math-inline">\mu=(p,q,C)</span>; then introduce latent variables <span class="math math-inline">\theta=(u,v,w)</span> and express the model through the composite mapping <span class="math math-inline">G(\theta)</span>.</li><li><strong>Likelihood model:</strong> Assume independent Gaussian noise to obtain</li></ol>
+            <div class="math math-display">p(T^{\mathrm{obs}}\mid\theta)\propto
+\exp\left(-\frac{\|T^{\mathrm{obs}}-G(\theta)\|_F^2}{2\sigma^2}\right).</div>
+            <ol start="5"><li><strong>Bayesian inference:</strong> Add a prior to obtain the posterior distribution <span class="math math-inline">\pi(\theta\mid T^{\mathrm{obs}})</span>.</li><li><strong>MAP:</strong> Find the parameter combination with the largest posterior density, which does not describe the full uncertainty.</li><li><strong>MCMC:</strong> Sample from the posterior and compute means, variances, and other statistics for the parameters and transport matrix.</li></ol>
+            <p>More compactly:</p>
+            <div class="math math-display">(p,q,C)
+\xrightarrow{\;f\;}T^*
+\xrightarrow{\;+\eta\;}T^{\mathrm{obs}}
+\xrightarrow{\;\text{Bayes}\;}
+\pi(\theta\mid T^{\mathrm{obs}})
+\xrightarrow{\;\text{MCMC}\;}
+\text{Posterior samples and uncertainty estimates}</div>
+            <p>Reference paper: <a href="https://doi.org/10.1137/19M1261122">Inverse Optimal Transport</a> (Stuart and Wolfram).</p>
+          </details>
+        </section>
+      </article>
+    </div>
+  </body>
+</html>

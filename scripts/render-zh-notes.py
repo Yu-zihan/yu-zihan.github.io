@@ -104,6 +104,7 @@ class Note:
 # This list is the public archive source of truth. Files can remain in
 # trees/notes while staying unpublished if they are not listed here.
 NOTE_ENTRIES = [
+    NoteEntry("inverse-optimal-transport.md", "inverse-optimal-transport.html", "en"),
     NoteEntry(
         "imprecise-probability-notes-2-philosophy-of-decision-making-and-choice-functions.md",
         "imprecise-probability-decision-philosophy-and-choice-functions.html",
@@ -119,6 +120,7 @@ NOTE_ENTRIES = [
     NoteEntry("one_neuron_1.md", "one_neuron_1.html", "en"),
     NoteEntry("kantorovich_duality.md", "kantorovich_duality.html", "en"),
     NoteEntry("entropic_regularized_optimal_transport.md", "entropic_regularized_optimal_transport.html", "en"),
+    NoteEntry("最优传输逆问题.md", "inverse-optimal-transport.html", "zh"),
     NoteEntry(
         "不精确概率学习笔记（二）：决策哲学与选择函数.md",
         "imprecise-probability-decision-philosophy-and-choice-functions.html",
@@ -769,13 +771,16 @@ def render_blocks(markdown: str, lang: str) -> str:
             blocks.append(f"<ul>{''.join(items)}</ul>")
             continue
 
-        if re.match(r"^\d+\.\s+", stripped):
+        numbered_item = re.match(r"^(\d+)\.\s+", stripped)
+        if numbered_item:
+            start = int(numbered_item.group(1))
             items = []
             while i < len(lines) and re.match(r"^\d+\.\s+", lines[i].strip()):
                 item = re.sub(r"^\d+\.\s+", "", lines[i].strip())
                 items.append(f"<li>{render_inline(item)}</li>")
                 i += 1
-            blocks.append(f"<ol>{''.join(items)}</ol>")
+            start_attribute = f' start="{start}"' if start != 1 else ""
+            blocks.append(f"<ol{start_attribute}>{''.join(items)}</ol>")
             continue
 
         paragraph_lines = [stripped]
